@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+   <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+        .calculator {
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 300px;
+            padding: 20px;
+        }
+        .calculator-heading {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .display {
+            background-color: #222;
+            color: #fff;
+            font-size: 2em;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        button {
+            padding: 15px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button.utility {
+            background-color: #f0ad4e;
+        }
+        button.operator {
+            background-color: #5bc0de;
+        }
+        button.zero {
+            grid-column: span 2;
+        }
+    </style>
+</head>
+<body>
+    <main class="calculator" aria-label="Calculator">
+        <h1 class="calculator-heading">Calculator</h1>
+        <section class="display" aria-label="Calculator display" aria-live="polite">
+            <div class="expression" id="expression"></div>
+            <output class="display-value" id="display" aria-label="Current value">0</output>
+        </section>
+        <div class="keypad" aria-label="Calculator keys">
+            <button class="utility" type="button" data-action="clear" aria-label="Clear">AC</button>
+            <button class="utility" type="button" data-action="sign" aria-label="Change sign">+/-</button>
+            <button class="utility" type="button" data-action="percent" aria-label="Percent">%</button>
+            <button class="operator" type="button" data-operator="divide" aria-label="Divide">÷</button>
+
+            <button type="button" data-digit="7">7</button>
+            <button type="button" data-digit="8">8</button>
+            <button type="button" data-digit="9">9</button>
+            <button class="operator" type="button" data-operator="multiply" aria-label="Multiply">×</button>
+
+            <button type="button" data-digit="4">4</button>
+            <button type="button" data-digit="5">5</button>
+            <button type="button" data-digit="6">6</button>
+            <button class="operator" type="button" data-operator="subtract" aria-label="Subtract">−</button>
+
+            <button type="button" data-digit="1">1</button>
+            <button type="button" data-digit="2">2</button>
+            <button type="button" data-digit="3">3</button>
+            <button class="operator" type="button" data-operator="add" aria-label="Add">+</button>
+
+            <button class="zero" type="button" data-digit="0">0</button>
+            <button type="button" data-action="decimal" aria-label="Decimal point">.</button>
+            <button class="equals" type="button" data-action="equals" aria-label="Equals">=</button>
+        </div>
+    </main>
+
+    <script>
+        const display = document.getElementById('display');
+        const expression = document.getElementById('expression');
+        const keypad = document.querySelector('.keypad');
+
+        let currentValue = '0';
+        let storedValue = null;
+        let pendingOperator = null;
+        let waitingForOperand = false;
+
+        function updateDisplay() {
+            display.textContent = currentValue;
+        }
+
+        function enterDigit(digit) {
+            if (waitingForOperand) {
+                currentValue = digit;
+                waitingForOperand = false;
+            } else if (currentValue === '0') {
+                currentValue = digit;
+            } else if (currentValue.replace('-', '').replace('.', '').length < 12) {
+                currentValue += digit;
+            }
+            updateDisplay();
+        }
+
+        function calculate(left, right, operator) {
+            switch (operator) {
+                case 'add': return left + right;
+                case 'subtract': return left - right;
+                case 'multiply': return left * right;
+                case 'divide': return right === 0 ? null : left / right;
+                default: return right;
+            }
+        }
+
+        function formatResult(value) {
+            if (!Number.isFinite(value)) {
+                return 'Error';
+            }
+            return String(Number(value.toPrecision(10)));
+        }
+
+        function chooseOperator(operator) {
+            const inputValue = Number(currentValue);
+            if (pendingOperator && !waitingForOperand) {
+                const result = calculate(storedValue, inputValue, pendingOperator);
+                if (result === null) {
+                    showError('Cannot divide by zero');
+                    return;
+                }
+                currentValue = formatResult(result);
+                updateDisplay();
+                storedValue = result;
+            } else {
+                storedValue = inputValue;
+            }
+            pendingOperator = operator;
+            waitingForOperand = true;
+            expression.textContent = `${currentValue} ${operatorSymbol(operator)}`;
+        }
+
+        function operatorSymbol(operator) {
+            return { add: '+', subtract: '−', multiply: '×', divide: '÷' }[operator];
+        }
+
+        function showError(message) {
+            currentValue = 'Error';
+            expression.textContent = message;
+            storedValue = null;
+            pendingOperator = null;
+            waitingForOperand = true;
+            updateDisplay();
+        }
+
+        function performEquals() {
+            if (!pendingOperator || storedValue === null) {
+                return;
+            }
+            const rightValue = Number(currentValue);
+            const result = calculate(storedValue, rightValue, pendingOperator);
+            if (result === null) {
+                showError('Cannot divide by zero');
+                return;
+            }
+            expression.textContent = `${formatResult(storedValue)} ${operatorSymbol(pendingOperator)} ${currentValue} =`;
+            currentValue = formatResult(result);
+            storedValue = null;
+            pendingOperator = null;
+            waitingForOperand = true;
+            updateDisplay();
+        }
+
+        function handleAction(action) {
+            switch (action) {
+                case 'clear':
+                    currentValue = '0';
+                    storedValue = null;
+                    pendingOperator = null;
+                    waitingForOperand = false;
+                    expression.textContent = '';
+                    updateDisplay();
+                    break;
+                case 'decimal':
+                    if (waitingForOperand) {
+                        currentValue = '0.';
+                        waitingForOperand = false;
+                    } else if (!currentValue.includes('.')) {
+                        currentValue += '.';
+                    }
+                    updateDisplay();
+                    break;
+                case 'sign':
+                    if (currentValue !== '0' && currentValue !== 'Error') {
+                        currentValue = String(Number(currentValue) * -1);
+                        updateDisplay();
+                    }
+                    break;
+                case 'percent':
+                    currentValue = String(Number(currentValue) / 100);
+                    updateDisplay();
+                    break;
+                case 'backspace':
+                    if (!waitingForOperand && currentValue !== 'Error') {
+                        currentValue = currentValue.length > 1 ? currentValue.slice(0, -1) : '0';
+                        if (currentValue === '-') currentValue = '0';
+                        updateDisplay();
+                    }
+                    break;
+                case 'equals':
+                    performEquals();
+                    break;
+            }
+        }
+
+        keypad.addEventListener('click', (event) => {
+            const button = event.target.closest('button');
+            if (!button) return;
+
+            if (button.dataset.digit !== undefined) {
+                enterDigit(button.dataset.digit);
+            } else if (button.dataset.operator) {
+                chooseOperator(button.dataset.operator);
+            } else if (button.dataset.action) {
+                handleAction(button.dataset.action);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (/^\d$/.test(event.key)) {
+                enterDigit(event.key);
+            } else if (event.key === '.') {
+                handleAction('decimal');
+            } else if (event.key === 'Enter' || event.key === '=') {
+                event.preventDefault();
+                performEquals();
+            } else if (event.key === 'Backspace') {
+                handleAction('backspace');
+            } else if (event.key === 'Escape') {
+                handleAction('clear');
+            } else if (event.key === '+') {
+                chooseOperator('add');
+            } else if (event.key === '-') {
+                chooseOperator('subtract');
+            } else if (event.key === '*') {
+                chooseOperator('multiply');
+            } else if (event.key === '/') {
+                event.preventDefault();
+                chooseOperator('divide');
+            }
+        });
+    </script>
+</body>
+</html>

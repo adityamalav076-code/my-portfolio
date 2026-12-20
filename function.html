@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <script>
+    // GLOBAL SCOPE
+        function name(a, b){
+           
+           return a + b;
+        }
+        
+        let aditya = name(10, 20);
+        console.log(aditya);
+
+
+        function getuserdetails(){
+            return {
+                name: "Aditya",
+                age: 20,
+                address: "India",
+                city: "Kota"
+            };
+        }
+        console.log(getuserdetails());
+
+
+        const multiply = (a,b) => a*b;
+       
+        console.log(multiply(10, 20));
+        
+
+
+        let name = "Aditya";
+         function getname()
+         {
+            console.log(name);
+         }
+         getname();
+         console.log(name);
+
+
+         //CLOSURE AND HOISTING
+         function counter(){
+            let count=1;
+
+            return function(){
+                count++;
+                console.log(count);
+            };
+        }
+            const  increment = counter();
+             increment();
+             increment();
+             increment();
+             increment();
+             increment();
+             increment();
+             increment();
+             increment();
+             increment();
+             increment();
+             increment();
+             increment();
+        
+
+        </script>
+</body>
+</html>
