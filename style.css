@@ -25,6 +25,15 @@ body {
   font-size: 16px;
 }
 
+body.light-theme {
+  --bg: #f4f7fb;
+  --bg-alt: #eaf0f7;
+  --card: #ffffff;
+  --text: #151a2d;
+  --muted: #59657a;
+  --border: rgba(15, 23, 42, .12);
+}
+
 a {
   text-decoration: none;
   color: inherit;
@@ -66,6 +75,28 @@ button, input, textarea {
   justify-content: space-between;
 }
 
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  order: 3;
+  margin-left: 24px;
+}
+
+.theme-toggle,
+.menu-toggle {
+  width: 42px;
+  height: 42px;
+  display: inline-grid;
+  place-items: center;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text);
+  cursor: pointer;
+  font-size: 20px;
+}
+
 .logo {
   font-size: 29px;
   font-weight: 800;
@@ -81,6 +112,7 @@ button, input, textarea {
   align-items: center;
   gap: 28px;
   list-style: none;
+  margin-left: auto;
 }
 
 .nav-links a {
@@ -103,11 +135,30 @@ button, input, textarea {
 
 .menu-toggle {
   display: none;
-  background: transparent;
-  border: 0;
-  color: white;
   font-size: 27px;
-  cursor: pointer;
+}
+
+body.light-theme .header {
+  background: rgba(255,255,255,.94);
+}
+
+body.light-theme .nav-links .nav-button {
+  color: white;
+}
+
+body.light-theme .footer {
+  background: #edf2f8;
+}
+
+body.light-theme .contact-form input,
+body.light-theme .contact-form textarea {
+  background: #f8fafc;
+  color: var(--text);
+}
+
+body.light-theme .menu-toggle,
+body.light-theme .theme-toggle {
+  color: var(--text);
 }
 
 /* HERO */
@@ -695,6 +746,14 @@ button, input, textarea {
 /* MOBILE RESPONSIVE */
 
 @media (max-width: 850px) {
+  .nav-actions {
+    margin-left: auto;
+  }
+
+  body.light-theme .nav-links {
+    background: #ffffff;
+  }
+
   .menu-toggle {
     display: block;
   }

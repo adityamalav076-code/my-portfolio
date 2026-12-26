@@ -4,6 +4,28 @@ document.addEventListener("DOMContentLoaded", () => {
   // MOBILE NAVBAR
   const menuToggle = document.getElementById("menu-toggle");
   const navLinks = document.getElementById("nav-links");
+  const themeToggle = document.getElementById("dark-theme");
+
+  function applyTheme(theme) {
+    const isLight = theme === "light";
+    document.body.classList.toggle("light-theme", isLight);
+    themeToggle.textContent = isLight ? "☀️" : "🌙";
+    themeToggle.setAttribute("aria-pressed", String(isLight));
+    themeToggle.setAttribute(
+      "aria-label",
+      isLight ? "Switch to dark theme" : "Switch to light theme"
+    );
+  }
+
+  applyTheme(localStorage.getItem("portfolio-theme") || "dark");
+
+  themeToggle.addEventListener("click", () => {
+    const nextTheme = document.body.classList.contains("light-theme")
+      ? "dark"
+      : "light";
+    applyTheme(nextTheme);
+    localStorage.setItem("portfolio-theme", nextTheme);
+  });
 
   function closeMenu() {
     navLinks.classList.remove("active");
