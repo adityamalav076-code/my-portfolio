@@ -145,7 +145,8 @@ body.light-theme .header {
 }
 
 body.light-theme .nav-links .nav-button {
-  color: white;
+  color: var(--primary);
+  background: rgba(87,80,216,.10);
 }
 
 body.light-theme .btn-outline {
