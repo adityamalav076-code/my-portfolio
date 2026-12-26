@@ -29,6 +29,8 @@ body.light-theme {
   --bg: #f4f7fb;
   --bg-alt: #eaf0f7;
   --card: #ffffff;
+  --primary: #5750d8;
+  --secondary: #007da8;
   --text: #151a2d;
   --muted: #59657a;
   --border: rgba(15, 23, 42, .12);
@@ -146,6 +148,22 @@ body.light-theme .nav-links .nav-button {
   color: white;
 }
 
+body.light-theme .btn-outline {
+  color: var(--text);
+  background: #ffffff;
+}
+
+body.light-theme .availability {
+  background: #ffffff;
+  color: var(--text);
+}
+
+body.light-theme .skill-tags span {
+  color: #4540a8;
+  background: rgba(113,104,255,.12);
+  border-color: rgba(113,104,255,.25);
+}
+
 body.light-theme .footer {
   background: #edf2f8;
 }
@@ -154,6 +172,11 @@ body.light-theme .contact-form input,
 body.light-theme .contact-form textarea {
   background: #f8fafc;
   color: var(--text);
+}
+
+body.light-theme .contact-form input::placeholder,
+body.light-theme .contact-form textarea::placeholder {
+  color: #667085;
 }
 
 body.light-theme .menu-toggle,
